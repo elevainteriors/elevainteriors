@@ -9,12 +9,6 @@
     },
     {
       "source": "/index.html",
-      "has": [
-        {
-          "type": "host",
-          "value": "admin.elevainteriors.in"
-        }
-      ],
       "destination": "/",
       "permanent": false
     }
@@ -44,6 +38,10 @@
         }
       ],
       "destination": "/admin.html"
+    },
+    {
+      "source": "/",
+      "destination": "/storefront.html"
     }
   ]
 }
