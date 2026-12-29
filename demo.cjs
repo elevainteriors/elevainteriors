@@ -24,5 +24,6 @@ if(/supabase|wa\.me|lead\(|elevainteriors|booking\(|<form|account\(/i.test(html+
 new Function(js)
 fs.writeFileSync('dist/shop.js',read('shop.js').replace('else lead(summary)',''))
 fs.copyFileSync('cloud.js','dist/cloud.js')
+for(const asset of ['admin.html','admin.js'])fs.copyFileSync(asset,'dist/'+asset)
 fs.writeFileSync('dist/index.html',html.replace('</html>','<script src="shop.js"></script><script src="cloud.js"></script></html>'))
 fs.writeFileSync('dist/site.js',js)

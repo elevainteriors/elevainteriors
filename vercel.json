@@ -1,6 +1,7 @@
 {
   "buildCommand": "node demo.cjs",
   "outputDirectory": "dist",
+  "rewrites": [{"source":"/","has":[{"type":"host","value":"admin.elevainteriors.in"}],"destination":"/admin.html"}],
   "headers": [
     {
       "source": "/(.*)",
