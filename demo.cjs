@@ -15,15 +15,16 @@ let html=read('index.html').split('<section id=stories')[0]
 html+='</main><footer>Personal design demo · Illustrative textures only · Photos stay on your device</footer><button id=compare hidden onclick="comparison()"></button><dialog id=modal><button id=close onclick="modal.close()">×</button><div id=panel></div></dialog><script src="site.js"></script></html>'
 const src=read('site.js')
 const part=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)))
-let js=part('const $','const base')+part('let session','async function api')+part('const dict','const media')+'const media=()=>false\n'+part('const sample',' const more=')+part(' slide(0);render()', 'function catalog')+part('function studio','async function account')+'draw()'
+let js=part('const $','const base')+part('let session','async function api')+part('const dict','const media')+'const media=p=>p?.url||\'\'\n'+part('const sample',' const more=')+part(' slide(0);render()', 'function catalog')+part('function studio','async function account')+'draw()'
 js=js.replace(/<button onclick="lead.*?<\/button>/g,'<button onclick="studio(${i})">↗ ${t("Visualizer")}</button>')
 .replace(/<button class=solid onclick="lead.*?<\/button>/g,'')
 .replace(/.*(quote|showroom|visit|Trade|Phone|Submit|catalogue).*\n/gi,'\n')
 .replaceAll('Eleva Interiors','Personal demo').replaceAll("'Eleva'","'Material Study'").replaceAll('localStorage.eleva','localStorage.study')
 if(/supabase|wa\.me|lead\(|elevainteriors|booking\(|<form|account\(/i.test(html+js))throw Error('Demo must stay isolated')
 new Function(js)
+for(const f of ['admin.js','cloud.js','shop.js'])new Function(read(f))
 fs.writeFileSync('dist/shop.js',read('shop.js').replace('else lead(summary)',''))
 fs.copyFileSync('cloud.js','dist/cloud.js')
-for(const asset of ['admin.html','admin.js'])fs.copyFileSync(asset,'dist/'+asset)
+for(const asset of ['admin.html','admin.js','studio.css'])fs.copyFileSync(asset,'dist/'+asset)
 fs.writeFileSync('dist/index.html',html.replace('</html>','<script src="shop.js"></script><script src="cloud.js"></script></html>'))
 fs.writeFileSync('dist/site.js',js)
