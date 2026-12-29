@@ -22,5 +22,6 @@ js=js.replace(/<button onclick="lead.*?<\/button>/g,'<button onclick="studio(${i
 .replaceAll('Eleva Interiors','Personal demo').replaceAll("'Eleva'","'Material Study'").replaceAll('localStorage.eleva','localStorage.study')
 if(/supabase|wa\.me|lead\(|elevainteriors|booking\(|<form|account\(/i.test(html+js))throw Error('Demo must stay isolated')
 new Function(js)
-fs.writeFileSync('dist/index.html',html)
+fs.writeFileSync('dist/shop.js',read('shop.js').replace('else lead(summary)',''))
+fs.writeFileSync('dist/index.html',html.replace('</html>','<script src="shop.js"></script></html>'))
 fs.writeFileSync('dist/site.js',js)

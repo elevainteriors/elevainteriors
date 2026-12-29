@@ -1,5 +1,5 @@
 [build]
-command = "mkdir -p public functions && cp index.html style.css site.js *.png public/ && cp guide.mjs functions/"
+command = "mkdir -p public functions && cp index.html style.css site.js shop.js *.png public/ && cp guide.mjs functions/"
 publish = "public"
 functions = "functions"
 [[headers]]
@@ -8,3 +8,4 @@ for = "/*"
 X-Content-Type-Options = "nosniff"
 X-Frame-Options = "DENY"
 Referrer-Policy = "strict-origin-when-cross-origin"
+
