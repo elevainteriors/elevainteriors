@@ -106,6 +106,15 @@ const flag=(i,k,v,yes='ACTIVE',no='Hidden')=>btn(v?yes:no,"flip("+i+",'"+k+"')",
 function flip(i,k){const a=kind(),r=state[a][i];save('Toggle '+k+' · '+(r.name||r.code||r.alias),s=>s[a][i][k]=!r[k])}
 function removeRow(i){
  const a=kind(),r=state[a][i]
+ if(a==='products'){
+ if(!Number.isInteger(r.slot)||r.slot<11)return flash('Original samples can only be hidden.')
+ if(state.orders.some(o=>o.product===r.id)||state.reviews.some(v=>v.product===r.id)||[state.live,state.draft,...state.revisions.map(v=>v.data)].some(c=>c?.feature===r.id))return flash('This product is referenced by an order, review or storefront. Hide it instead.')
+ if(confirm('Permanently delete '+r.name+' ('+r.sku+') from the catalogue and storefront? This cannot be undone.'))return save('Deleted '+r.name+' · '+r.sku,s=>{
+ s.lastSlot=Math.max(s.lastSlot||10,r.slot)
+ s.products.splice(i,1)
+ })
+ return
+ }
  if(a==='categories'&&(state.products.some(p=>p.category===r.id)||state.categories.some(c=>c.parent===r.id)))return flash('Move products and child categories before deleting.')
  if(confirm('Remove this demo record?'))save('Removed '+(r.name||r.code||r.alias||a),s=>s[a].splice(i,1))
 }
@@ -116,7 +125,7 @@ function listRows(){
  const cols={products:'Product Details|SKU / Slug|Category|Selling Price|MRP|Stock|Featured / Best Seller|Store Visibility|Actions',categories:'Order|Category|Slug|Parent|Products|Visibility|Actions',customers:'Demo alias|City|Orders|Total|Status|Actions',reviews:'Material|Alias|Rating|Review|Status|Actions',newsletter:'Demo alias|Subscription|Actions',coupons:'Code|Discount|Minimum|Valid until|Status|Actions',undefined:'Date & time|Account|Action'}
  if(page===3)rows.sort((a,b)=>a.rank-b.rank)
  el('listing').innerHTML=table(cols[a],rows.map(r=>{
- const i=source.indexOf(r),edit=btn('Edit','editor('+i+')')+(a!=='products'?btn('Delete','removeRow('+i+')','danger'):'')
+ const i=source.indexOf(r),edit=btn('Edit','editor('+i+')')+(a!=='products'||r.slot>=11?btn('Delete','removeRow('+i+')','danger'):'')
  if(page===8)return [esc(new Date(r.created_at).toLocaleString()),esc(r.actor),esc(r.description)]
  if(a==='products')return ['<div class=product><div class=thumb style="'+(r.url?'background-image:url('+safeImage(r.url)+')':'background-image:url(/materials.png);background-size:400% 300%;background-position:'+(r.i%4)*100/3+'% '+Math.floor(r.i/4)*50+'%')+'"></div><b>'+esc(r.name)+'</b></div>',esc(r.sku)+'<small>'+esc(r.slug)+'</small>',esc(catName(r.category)),money(r.price),money(r.mrp),r.stock,flag(i,'featured',r.featured,'★ Pick','Pick')+flag(i,'best',r.best,'Best seller','☆'),flag(i,'active',r.active),edit]
  if(a==='categories')return [r.rank,esc(r.name),esc(r.slug),esc(catName(r.parent)),selected(state.products,p=>p.category===r.id),flag(i,'active',r.active),edit]
@@ -171,7 +180,7 @@ function editor(i=-1){
  for(const k of ['sku','slug','alias','code'])if(x[k]&&!(a==='reviews'&&k==='alias')&&list.some(z=>z.id!==r.id&&z[k]?.toLowerCase()===x[k].toLowerCase()))throw Error('Duplicate '+k)
  if(a==='products'){
  if(!Number.isInteger(x.stock)||x.gst>100||x.mrp&&x.mrp<x.price)throw Error('Check stock, GST and MRP.')
- if(i<0){x.slot=Math.max(10,...list.map(p=>p.slot??p.i))+1;x.i=11;x.id='sample'+x.slot}
+ if(i<0){x.slot=Math.max(state.lastSlot||10,...list.map(p=>p.slot??p.i))+1;if(x.slot>=500)throw Error('Saved selection capacity reached.');x.i=11;x.id='sample'+x.slot}
  const urls=x.images.split('\n').map(u=>u.trim()).filter(Boolean)
  if(urls.some(u=>!safeImage(u)))throw Error('Use valid HTTPS image URLs.')
  urls.push(...await uploadImages(f.querySelector('[type=file]').files));x.url=urls[0]||'';x.images=urls.join('\n')
