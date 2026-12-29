@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Eleva Interiors • Decorative surfaces, Ahmedabad</title>
+<link rel=stylesheet href="style.css">
+<header><a href="#" class=logo><img src="logo.png" alt="Eleva Interiors"></a>
+<nav><a href="#collections" data-t="Collections"></a><button onclick="studio()" data-t="Visualizer"></button><button onclick="partner()" data-t="Trade"></button><a href="#visit" data-t="Showroom"></a></nav>
+<div class=row><select id=lang aria-label="Language"><option>EN</option><option>हिन्दी</option><option>ગુજરાતી</option></select>
+<button class=icon onclick="document.body.classList.toggle('night')" title="Dark mode">◐</button>
+<button class=icon onclick="saved()" title="Wishlist">♡<small id=count></small></button>
+<button class=icon onclick="account()" title="Account"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="7" r="4"/><path d="M4 22a8 8 0 0116 0"/></svg></button>
+<button class="solid wide" onclick="lead()" data-t="Request quote"></button><button class="mobile icon" onclick="show('Eleva',document.querySelector('nav').innerHTML)" aria-label="Menu">☰</button></div></header>
+<form name="enquiry" data-netlify="true" hidden><input name="kind"><input name="reference"></form>
+<main>
+<section id=hero><div class=copy><label id=eyebrow>AHMEDABAD &nbsp; / &nbsp; INTERIOR SURFACES</label><h1 id=headline></h1>
+<a class=light href="#collections"><span data-t="Explore collections"></span>　↘</a>
+<button class=underline onclick="booking()" data-t="Book a visit"></button></div>
+<div class=controls><button onclick="slide(-1)" aria-label="Previous">←</button><button onclick="slide(1)" aria-label="Next">→</button><span id=progress></span></div><small id=credit>Illustrative interior</small></section>
+<section id=collections><label data-t="Material library"></label><div class=split><h2 data-t="Our collections"></h2><div class=row><input id=search type=search placeholder="Search materials" aria-label="Search materials"><select id=filter aria-label="Category"></select></div></div><div id=grid></div><p><button class=solid onclick="catalog()" data-t="Download catalogue"></button> <button class=outline onclick="studio()" data-t="Visualizer"></button></p></section>
+<section id=stories hidden></section>
+<section id=visit><label>ELEVA INTERIORS • AHMEDABAD</label><h2 data-t="Visit our showroom"></h2><p>Panchamrut Sky, New Science City Road, near Ganesh Royal,<br>Vasant Nagar, Ognaj, Ahmedabad 380060</p><p><a href="tel:+919023767561">+91 90237 67561</a> · <a href="mailto:elevainteriors1@gmail.com">elevainteriors1@gmail.com</a></p><button class=solid onclick="booking()" data-t="Book a visit"></button> <a class=outline href="https://maps.app.goo.gl/UCwuMhn7aRKUnMmL6" target=_blank>Google Maps ↗</a></section>
+</main><footer><a href="https://www.instagram.com/eleva.interiors/">Instagram ↗</a><a href="https://wa.me/919023767561">WhatsApp ↗</a><button onclick="partner()" data-t="Trade"></button><button onclick="account()">Login / Admin</button></footer>
+<button id=compare hidden onclick="comparison()"></button><button id=chat onclick="assistant()" aria-label="Chat"><svg width="25" height="25" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M21 11a9 9 0 0 1-13 8l-5 2 1-5a9 9 0 1 1 17-5Z"/><path d="M8 11h8M8 14h5"/></svg></button>
+<dialog id=modal><button id=close aria-label=Close onclick="modal.close()">×</button><div id=panel></div></dialog><script src="site.js"></script></html>

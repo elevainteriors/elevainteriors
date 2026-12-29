@@ -1,0 +1,26 @@
+// Standalone, non-commercial material study. Only dist is published.
+const fs=require('node:fs')
+const read=f=>fs.readFileSync(f,'utf8')
+fs.mkdirSync('dist',{recursive:true})
+for(const file of ['style.css','materials.png','room.png'])fs.copyFileSync(file,'dist/'+file)
+let html=read('index.html').split('<section id=stories')[0]
+.replace(/<title>.*?<\/title>/,'<title>Material Study • Personal design demo</title>')
+.replace(/<a href="#" class=logo>.*?<\/a>/,'<a href="#" style="font:italic 24px Georgia;color:#671515">Material Study</a>')
+.replace(/<button onclick="partner.*?<\/nav>/,'</nav>')
+.replace(/<button class=icon onclick="account[\s\S]*?<button class="mobile/,'<button class="mobile').replace("'Eleva'","'Material Study'")
+.replace(/<form.*?<\/form>/,'')
+.replace('AHMEDABAD &nbsp; / &nbsp; INTERIOR SURFACES','PERSONAL DEMO &nbsp; / &nbsp; SURFACE STUDIES')
+.replace(/<button class=underline.*?<\/button>/,'')
+.replace(/<button class=solid onclick="catalog.*?<\/button>/,'')
+html+='</main><footer>Personal design demo · Illustrative textures only · Photos stay on your device</footer><button id=compare hidden onclick="comparison()"></button><dialog id=modal><button id=close onclick="modal.close()">×</button><div id=panel></div></dialog><script src="site.js"></script></html>'
+const src=read('site.js')
+const part=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)))
+let js=part('const $','const base')+part('let session','async function api')+part('const dict','const media')+'const media=()=>false\n'+part('const sample',' const more=')+part(' slide(0);render()', 'function catalog')+part('function studio','async function account')+'draw()'
+js=js.replace(/<button onclick="lead.*?<\/button>/g,'<button onclick="studio(${i})">↗ ${t("Visualizer")}</button>')
+.replace(/<button class=solid onclick="lead.*?<\/button>/g,'')
+.replace(/.*(quote|showroom|visit|Trade|Phone|Submit|catalogue).*\n/gi,'\n')
+.replaceAll('Eleva Interiors','Personal demo').replaceAll("'Eleva'","'Material Study'").replaceAll('localStorage.eleva','localStorage.study')
+if(/supabase|wa\.me|lead\(|elevainteriors|booking\(|<form|account\(/i.test(html+js))throw Error('Demo must stay isolated')
+new Function(js)
+fs.writeFileSync('dist/index.html',html)
+fs.writeFileSync('dist/site.js',js)
