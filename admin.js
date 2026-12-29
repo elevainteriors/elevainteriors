@@ -15,6 +15,11 @@ window.onunhandledrejection=e=>note(e.reason.message)
 function login(){
  token=null
  view.innerHTML='<form id=loginForm><label>Owner access</label><h2>Sign in</h2><input type=email required autocomplete=username placeholder="Admin email"><input type=password autocomplete=current-password placeholder="Password"><button class=solid>Sign in</button><button type=button id=link class=outline>Email a secure login link</button><small>First visit? Use the email link, then choose Set password in your dashboard.</small></form>'
+ const form=el('loginForm')
+ form.innerHTML=`<div><div class=shield><svg width=32 height=32 viewBox="0 0 24 24"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6Z"/><path d="m8 12 3 3 5-6"/></svg></div><h1>ELEVA <span>INTERIORS</span></h1><p>Secure catalogue management portal</p></div>
+ <div><label for=email>Admin Email Address</label><div class=field><svg viewBox="0 0 24 24"><rect x=2 y=4 width=20 height=16 rx=3 /><path d="m3 6 9 7 9-7"/></svg><input id=email required type=email autocomplete=username placeholder="Enter your Eleva email"></div></div>
+ <div><label for=password>Password</label><div class=field><svg viewBox="0 0 24 24"><rect x=4 y=10 width=16 height=12 rx=2 /><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg><input id=password type=password autocomplete=current-password placeholder="Enter your password"></div></div>
+ <button class=solid>Sign In to Dashboard　→</button><button type=button id=link>Email a secure login link</button><small>Eleva owner access only · Use the email link to set a password.</small>`
  const [email,password]=view.querySelectorAll('input')
  const check=()=>{if(email.value.trim().toLowerCase()!==owner)throw Error('Use the registered owner address.')}
  el('link').onclick=async()=>{
