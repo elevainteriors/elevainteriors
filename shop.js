@@ -47,6 +47,7 @@ function basket(){
  }
 }
 $('bag').onclick=basket
+if(demo)window.restoreBasket=next=>{cart=next;update()}
 const add=i=>{const id=items[i].id;cart[id]=Math.min(999,(cart[id]||0)+1);basket()}
 const oldCards=cards,oldDetail=detail,oldDraw=draw
 cards=list=>oldCards(list).replace(/<\/article>/g,(()=>{let n=0;return ()=>'<button class=addbasket onclick="addMaterial('+items.indexOf(list[n++])+')">+ '+['Add to bag','बैग में जोड़ें','બેગમાં ઉમેરો'][lang.selectedIndex]+'</button></article>'})())

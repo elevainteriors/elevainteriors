@@ -23,5 +23,6 @@ js=js.replace(/<button onclick="lead.*?<\/button>/g,'<button onclick="studio(${i
 if(/supabase|wa\.me|lead\(|elevainteriors|booking\(|<form|account\(/i.test(html+js))throw Error('Demo must stay isolated')
 new Function(js)
 fs.writeFileSync('dist/shop.js',read('shop.js').replace('else lead(summary)',''))
-fs.writeFileSync('dist/index.html',html.replace('</html>','<script src="shop.js"></script></html>'))
+fs.copyFileSync('cloud.js','dist/cloud.js')
+fs.writeFileSync('dist/index.html',html.replace('</html>','<script src="shop.js"></script><script src="cloud.js"></script></html>'))
 fs.writeFileSync('dist/site.js',js)
