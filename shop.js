@@ -22,7 +22,7 @@ actions.insertAdjacentHTML('beforebegin','<form class=quick role=search><input i
 actions.querySelector('.mobile').insertAdjacentHTML('beforebegin','<button id=bag class=icon aria-label="Shopping bag"><svg width=21 height=23 viewBox="0 0 24 24" stroke=currentColor fill=none stroke-width=1.7><path d="M4 7h16l1 15H3zM8 10V5a4 4 0 0 1 8 0v5"/></svg><small id=qty></small></button>')
 const quick=header.querySelector('.quick')
 quick.onsubmit=e=>{e.preventDefault();filter.value='';search.value=lookup.value;render();$('collections').scrollIntoView()}
-const selected=()=>items.filter(p=>cart[p.id]>0)
+const selected=()=>items.filter(p=>cart[p.id]>0&&p.availability!=='Out of stock')
 function update(){
  localStorage.setItem(storageKey,JSON.stringify(cart))
  qty.textContent=selected().reduce((n,p)=>n+cart[p.id],0)
@@ -48,16 +48,16 @@ function basket(){
 }
 $('bag').onclick=basket
 if(demo)window.restoreBasket=next=>{cart=next;update()}
-const add=i=>{const id=items[i].id;cart[id]=Math.min(999,(cart[id]||0)+1);basket()}
+const add=i=>{if(items[i].availability==='Out of stock')return;const id=items[i].id;cart[id]=Math.min(999,(cart[id]||0)+1);basket()}
 const oldCards=cards,oldDetail=detail,oldDraw=draw
-cards=list=>oldCards(list).replace(/<\/article>/g,(()=>{let n=0;return ()=>'<button class=addbasket onclick="addMaterial('+items.indexOf(list[n++])+')">+ '+['Add to bag','बैग में जोड़ें','બેગમાં ઉમેરો'][lang.selectedIndex]+'</button></article>'})())
+cards=list=>oldCards(list).replace(/<\/article>/g,(()=>{let n=0;return ()=>'<button class=addbasket onclick="addMaterial('+items.indexOf(list[n++])+')"'+(list[n-1].availability==='Out of stock'?' disabled>Out of stock':'>+ '+['Add to bag','बैग में जोड़ें','બેગમાં ઉમેરો'][lang.selectedIndex])+'</button></article>'})())
 window.addMaterial=add
-detail=i=>{oldDetail(i);panel.insertAdjacentHTML('beforeend','<button class=outline id=addOne>+ Add to bag</button>');$('addOne').onclick=()=>add(i)}
+detail=i=>{oldDetail(i);panel.insertAdjacentHTML('beforeend','<button class=outline id=addOne>+ Add to bag</button>');if(items[i].availability==='Out of stock')$('addOne').remove();else $('addOne').onclick=()=>add(i)}
 function departments(){
  const labels=['All materials',...new Set(items.map(p=>p.category))]
- $('departments').innerHTML=labels.map((name,i)=>'<button data-section="'+i+'">'+esc(t(name))+'</button>').join('')+'<button id=wood>Wood textures</button><button id=stone>Stone textures</button><button id=finishes>Wallpapers</button>'
+ $('departments').innerHTML=labels.map((name,i)=>'<button data-section="'+i+'">'+esc(t(name))+'</button>').join('')
  $('departments').querySelectorAll('[data-section]').forEach(b=>b.onclick=()=>{filter.value=labels[b.dataset.section]==='All materials'?'':labels[b.dataset.section];lookup.value=search.value='';render();$('collections').scrollIntoView()})
- for(let [id,query] of [['wood','wood'],['stone','stone'],['finishes','wallpaper']])$(id).onclick=()=>{lookup.value=query;quick.requestSubmit()}
+
  update()
 }
 draw=()=>{oldDraw();departments()}

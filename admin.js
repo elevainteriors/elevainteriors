@@ -62,8 +62,9 @@ async function dashboard(){
 const category=(k,s=state)=>s.categories.find(c=>c.id===k)
 function publicData(s){
  const visible=c=>c&&c.active&&(!c.parent||category(c.parent,s)?.active)
- const products=s.products.filter(p=>p.active&&visible(category(p.category,s))).map(p=>({id:p.id,i:p.i,name:p.name,category:category(p.category,s).name,desc:p.desc,slug:p.slug,url:p.url,alt:p.alt,images:p.images,featured:p.featured,best:p.best,trending:p.trending,rank:category(p.category,s).rank})).sort((a,b)=>a.rank-b.rank)
- return {products,cms:s.live,reviews:s.reviews.filter(r=>r.status==='Approved').map(r=>({product:r.product,rating:r.rating,body:r.body}))}
+ const products=s.products.filter(p=>p.active&&visible(category(p.category,s))).map(p=>({id:p.id,i:p.i,name:p.name,category:category(p.category,s).name,desc:p.desc,slug:p.slug,url:p.url,alt:p.alt,images:p.images,featured:p.featured,best:p.best,trending:p.trending,rank:category(p.category,s).rank,categorySlug:category(p.category,s).slug,parent:category(category(p.category,s).parent,s)?.name,availability:s.settings.showStock?(p.stock>0?"In stock":"Out of stock"):""})).sort((a,b)=>a.rank-b.rank)
+ const offer=s.coupons.find(x=>x.id===s.live.coupon&&x.active)
+ return {products,cms:s.live,offer:offer?{code:offer.code,description:offer.description,start:offer.start,end:offer.end}:null,reviews:s.reviews.filter(r=>r.status==='Approved').map(r=>({product:r.product,rating:r.rating,body:r.body}))}
 }
 async function save(action,change){
  if(saving)return
@@ -73,7 +74,7 @@ async function save(action,change){
  change(next)
  if(next.products.length>500)throw Error('Maximum 500 demo materials.');if(!publicData(next).products.length)throw Error('Keep at least one visible material for the room visualizer.')
  const result=await call('rest/v1/rpc/studio_write',{expected:version,doc:next,visible:publicData(next),action:labels[page]+' · '+action})
- version=result;state=next;historyRows.unshift({actor:owner,created_at:now(),description:labels[page]+' · '+action});dialog.close();renderPage();flash('Saved to Supabase')
+ version=result;state=next;historyRows.unshift({actor:owner,created_at:now(),description:labels[page]+' · '+action});dialog.close();renderPage();flash(action==='Saved draft'?'Private draft saved':'Saved · storefront updates within 15 seconds')
  }catch(err){if(dialog.open){let msg=dialog.querySelector('[role=status]');if(msg)msg.textContent=err.message;else alert(err.message)}else flash(err.message)}
  finally{saving=false}
 }
@@ -129,7 +130,7 @@ function renderPage(){
  const a=kind(),area=el('area')
  view.querySelectorAll('aside button').forEach((b,i)=>b.classList.toggle('on',i===page))
  let add=['','New demo order','Add New Product','New Category','New demo profile',tab?'New demo subscriber':'New demo review','Create New Coupon'][page]
- area.innerHTML='<div class=between><h1>'+headings[page]+'</h1><div class=actions>'+btn('↻ Refresh','dashboard()')+(add?btn(icon(12)+add,page===1?'manageOrder()':'editor()','primary'):'')+'</div></div><p>'+(['Simulated checkout and fulfillment · Live catalogue and saved selections','Test orders only. No payments or shipping labels are created.','Stock and pricing are private. Only visible materials appear in the demo.','Organize the material library and set display order.','Fictional aliases only. Do not enter customer contact details.','Simulated profiles only. No emails are sent.','Test codes on a demo order.','Draft changes stay private until published.','Latest 500 changes saved to Supabase.','Private workspace settings. Checkout rules apply to demo orders.'][page])+'</p>'
+ area.innerHTML='<div class=between><h1>'+headings[page]+'</h1><div class=actions>'+btn('↻ Refresh','dashboard()')+(add?btn(icon(12)+add,page===1?'manageOrder()':'editor()','primary'):'')+'</div></div><p>'+(['Simulated checkout and fulfillment · Live catalogue and saved selections','Test orders only. No payments or shipping labels are created.','Stock and pricing are private. Only visible materials appear in the demo.','Organize the material library and set display order.','Fictional aliases only. Do not enter customer contact details.','Simulated profiles only. No emails are sent.','Test codes on a demo order.','Only Publish Live updates the customer site. Display times use India Standard Time.','Latest 500 changes saved to Supabase.','Only the stock visibility switch affects the public site. Identity and checkout settings stay private.'][page])+'</p>'
  if(page===0){area.innerHTML+=overview();return}
  if(page===7||page===9){configPage();return}
  area.innerHTML+=(page===1?tabs(['All Orders','Ready to Ship','Unpaid / Pending','Returns & Refunds','Customer requests','Cancelled / Failed']):page===5?tabs(['Reviews ('+state.reviews.length+')','Newsletter ('+state.newsletter.length+')']):'')+'<section><div class=actions><input type=search aria-label="Search" placeholder="Search '+esc(a||'history')+'…" value="'+esc(q)+'" oninput="q=this.value;listRows()">'+(page===2?filter('category','All categories',state.categories.map(c=>c.name))+filter('active','All statuses',['Active','Hidden']):page===1?filter('status','Order status',statuses)+filter('payment','Payment status',payments):page===8?filter('entity','All modules',labels):'')+'</div><div id=listing></div></section>'
@@ -224,15 +225,15 @@ function manageOrder(i=-1){
 }
 const cmsTitles=['Hero & Promos','Business & SLAs','About, Contact & FAQs','Policies & Trust','Menus & Copy','Media & Schedule','SEO & Revisions']
 const cmsSchemas=()=>[
- [['promo','Show announcement','checkbox'],['announcement','Banner copy'],['hero','Hero headline'],['eyebrow','Eyebrow badge'],['cta','Primary button'],['feature','Featured material',[['','None'],...state.products.map(p=>[p.id,p.name])]],['subtitle','Hero subheadline'],['deals','Editorial highlights · One per line','textarea']],
+ [['promo','Show announcement','checkbox'],['coupon','Linked demo coupon',[['','No coupon'],...state.coupons.map(c=>[c.id,c.code])]],['announcement','Banner copy'],['hero','Hero headline'],['eyebrow','Eyebrow badge'],['cta','Primary button'],['feature','Featured material',[['','None'],...state.products.map(p=>[p.id,p.name])]],['subtitle','Hero subheadline'],['deals','Editorial highlights · One per line','textarea']],
  [['business','Studio introduction','textarea'],['delivery','Delivery information','textarea'],['support','Support hours']],
  [['about','About','textarea'],['contact','Contact information','textarea'],['faq','FAQs','textarea']],
  [['privacy','Privacy','textarea'],['returns','Return policy','textarea'],['terms','Terms','textarea'],['trust','Trust statement']],
- [['collection','Collections label'],['visual','Visualizer label'],['footer','Footer copy']],
+ [['collection','Collections label'],['visual','Visualizer label'],['footer','Footer copy'],['categoryTitle','Category heading'],['featuredTitle','Featured heading'],['bestTitle','Best seller heading'],['trendingTitle','Trending heading']],
  [['cover','Hero image (HTTPS)'],['start','Display from (local)','datetime-local'],['end','Display until (local)','datetime-local']],
  [['title','Page title'],['meta','Meta description','textarea']]
 ]
-const settingsGroups=[['Store Identity & Contact',[['brand','Store brand name','text',true],['gstin','GSTIN'],['email','Support email','email'],['phone','Support phone'],['address','Warehouse address'],['city','City'],['region','State'],['pin','Dispatch PIN']]],['Shipping & Delivery Rules',[['threshold','Free delivery threshold (₹)','number'],['fee','Standard shipping fee (₹)','number'],['returns','Return window (days)','number']]],['Cash on Delivery (COD) Settings',[['cod','Enable demo COD','checkbox'],['deposit','Advance deposit (₹)','number'],['maxCOD','Maximum COD order (₹)','number']]]]
+const settingsGroups=[['Store Identity & Contact',[['brand','Store brand name','text',true],['gstin','GSTIN'],['email','Support email','email'],['phone','Support phone'],['address','Warehouse address'],['city','City'],['region','State'],['pin','Dispatch PIN'],['showStock','Show stock status on storefront','checkbox']]],['Shipping & Delivery Rules',[['threshold','Free delivery threshold (₹)','number'],['fee','Standard shipping fee (₹)','number'],['returns','Return window (days)','number']]],['Cash on Delivery (COD) Settings',[['cod','Enable demo COD','checkbox'],['deposit','Advance deposit (₹)','number'],['maxCOD','Maximum COD order (₹)','number']]]]
 function configPage(){
  const cms=page===7,groups=cms?cmsSchemas():settingsGroups.map(x=>x[1]),data=cms?state.draft:state.settings
  el('area').insertAdjacentHTML('beforeend','<form id=config>'+(cms?'<div class=tabs>'+cmsTitles.map((n,i)=>btn(n,'configTab('+i+')')).join('')+'</div>':'')+groups.map((g,i)=>'<section><h2>'+esc(cms?cmsTitles[i]:settingsGroups[i][0])+'</h2>'+fields(g,data)+(cms&&i===5?'<p>Upload cover</p><input type=file accept="image/png,image/jpeg,image/webp">':'')+(cms&&i===6?state.revisions.map((x,j)=>'<p>'+esc(new Date(x.date).toLocaleString())+' '+btn('Restore to draft','restoreRevision('+j+')')+'</p>').join(''):'')+'</section>').join('')+'<div class=actions>'+(cms?'<button value=draft>Save Draft</button><button class=primary value=publish>Publish Live</button>':'<button class=primary>Save Store Configuration</button>')+'</div></form>')
@@ -244,7 +245,7 @@ function configPage(){
  const files=e.target.querySelector('[type=file]').files
  if(files.length)x.cover=(await uploadImages(files))[0]
  if(x.cover&&!safeImage(x.cover))return flash('Use a valid HTTPS cover URL')
- if(x.end&&x.start>x.end)return flash('Check display dates')
+ if(x.end&&x.start>=x.end)return flash('Check display dates')
  }else if(x.pin&&!/^\d{6}$/.test(x.pin))return flash('Enter a six-digit PIN')
  await save(cms?publish?'Published storefront':'Saved draft':'Updated configuration',s=>{
  if(!cms)s.settings=x
